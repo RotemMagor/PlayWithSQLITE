@@ -1,6 +1,4 @@
-#if DEBUG
-using Microsoft.Maui.DevFlow.Agent;
-#endif
+
 using Microsoft.Extensions.Logging;
 using PlayWithSQLITE.Services;
 using PlayWithSQLITE.ViewModels;
@@ -45,9 +43,6 @@ namespace PlayWithSQLITE
 			builder.Logging.AddDebug();
 #endif
 
-#if DEBUG
-			builder.AddMauiDevFlowAgent();
-#endif
 			return builder.Build();
 		}
 	}

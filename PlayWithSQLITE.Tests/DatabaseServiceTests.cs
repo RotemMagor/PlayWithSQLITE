@@ -34,7 +34,7 @@ public class DatabaseServiceTests : IAsyncLifetime
         return ValueTask.CompletedTask;
     }
 
-    [Fact(Skip = "שלב 2: יופעל לאחר מימוש GetTeachersAsync ו-SeedSampleDataAsync ב-DatabaseService")]
+    [Fact]
     public async Task GetTeachersAsync_ReturnsSeededTeachers()
     {
         var teachers = await _databaseService.GetTeachersAsync();

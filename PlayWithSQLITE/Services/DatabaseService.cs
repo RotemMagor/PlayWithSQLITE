@@ -215,7 +215,7 @@ public class DatabaseService : IDatabaseService
     public async Task<List<Student>> GetStudentsAsync(int skip = 0, int take = 20)
     {
         await InitDBAsync();
-        return await _database!.Table<Student>().OrderBy(s => s.FullName).ToListAsync();
+        return await _database!.Table<Student>().OrderBy(s => s.FullName).Skip(skip).Take(take).ToListAsync();
     }
 
     public async Task<int> GetStudentsCountAsync()
@@ -279,6 +279,7 @@ public class DatabaseService : IDatabaseService
 
     public async Task<List<CourseGradeSummary>> GetCourseGradeSummariesAsync()
     {
+
         // 💡 פירוק שאילתת דוח קורסים (ראו מדריך 04):
         // 1. איזה JOIN מבטיח שגם קורס ללא תלמידים יופיע בדוח?
         // 2. מדוע סופרים COUNT(e.Id) ולא COUNT(*)?

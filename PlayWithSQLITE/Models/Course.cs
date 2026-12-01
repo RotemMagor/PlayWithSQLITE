@@ -25,7 +25,6 @@ public class Course
     // 💡 קשר 1:N — טבלת Courses היא צד ה-N בקשר מול המורה!
     // איזה מאפיין מסמן עמודה זו כמפתח זר (Foreign Key), ולאיזה טיפוס ישות עליו להצביע?
     [ForeignKey(typeof(Teacher))]
-    [ManyToOne(CascadeOperations = CascadeOperation.CascadeRead)]
     public int TeacherId { get; set; }
 
     // 💡 מאפיין ניווט בצד ה-N (רבים-ליחיד):
@@ -39,7 +38,7 @@ public class Course
     [ManyToMany(typeof(Enrollment),CascadeOperations = CascadeOperation.CascadeRead|CascadeOperation.CascadeInsert)]
     public List<Student> Students { get; set; } = [];//[] כמו new List<Student>();
 
-	// 💡 מאפיין מחושב לתצוגה ב-XAML — זכרו לסמן אותו כך שלא יישמר כעמודה בטבלה!
-	[Ignore]    
+    // 💡 מאפיין מחושב לתצוגה ב-XAML — זכרו לסמן אותו כך שלא יישמר כעמודה בטבלה!
+    [Ignore]
     public string TeacherName => Teacher?.FullName ?? $"מורה מזהה #{TeacherId}";
 }

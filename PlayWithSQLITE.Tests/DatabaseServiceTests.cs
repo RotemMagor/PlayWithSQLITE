@@ -44,7 +44,7 @@ public class DatabaseServiceTests : IAsyncLifetime
         Assert.Contains(teachers, t => t.FullName == "ישראל ישראלי");
     }
 
-    [Fact(Skip = "שלב 3: יופעל לאחר מימוש קשרים וטעינת מורה לקורס")]
+    [Fact]
     public async Task GetCoursesAsync_WithRelations_LoadsTeacherDetails()
     {
         var courses = await _databaseService.GetCoursesAsync(includeRelations: true);
@@ -52,11 +52,12 @@ public class DatabaseServiceTests : IAsyncLifetime
         Assert.NotNull(courses);
         Assert.NotEmpty(courses);
         var courseWithTeacher = courses.FirstOrDefault(c => c.Teacher != null);
-        Assert.NotNull(courseWithTeacher);
+        Assert.True(courseWithTeacher != null);
+        
         Assert.False(string.IsNullOrWhiteSpace(courseWithTeacher.Teacher?.FullName));
     }
 
-    [Fact(Skip = "שלב 4: יופעל לאחר מימוש חלוקה לעמודים עם Skip ו-Take")]
+    [Fact]
     public async Task Pagination_SkipAndTake_ReturnsCorrectSlices()
     {
         int total = await _databaseService.GetStudentsCountAsync();
@@ -70,7 +71,7 @@ public class DatabaseServiceTests : IAsyncLifetime
         Assert.NotEqual(firstSlice[0].Id, secondSlice[0].Id);
     }
 
-    [Fact(Skip = "שלב 4: יופעל לאחר מימוש שאילתת קיבוץ ו-JOIN לסיכום ציונים")]
+    [Fact]
     public async Task GetCourseGradeSummariesAsync_PerformsJoinAndGroupBy()
     {
         var summaries = await _databaseService.GetCourseGradeSummariesAsync();
@@ -83,7 +84,7 @@ public class DatabaseServiceTests : IAsyncLifetime
         Assert.True(csCourse.AverageGrade > 0);
     }
 
-    [Fact(Skip = "שלב 4: יופעל לאחר מימוש שאילתת גיליון ציונים מרובת טבלאות")]
+    [Fact]
     public async Task GetStudentTranscriptAsync_ReturnsMultiTableJoinedItems()
     {
         var students = await _databaseService.GetStudentsAsync(skip: 0, take: 1);
@@ -101,7 +102,7 @@ public class DatabaseServiceTests : IAsyncLifetime
         });
     }
 
-    [Fact(Skip = "שלב 4: יופעל לאחר מימוש שאילתת חישוב סכום נקודות זכות")]
+    [Fact]
     public async Task GetTotalCreditsForStudentAsync_CalculatesSumOfCredits()
     {
         var students = await _databaseService.GetStudentsAsync(skip: 0, take: 1);
@@ -123,7 +124,7 @@ public class DatabaseServiceTests : IAsyncLifetime
         Assert.All(distribution, d => Assert.True(d.StudentCount > 0));
     }
 
-    [Fact(Skip = "שלב 3: יופעל לאחר מימוש פעולות טבלת הגישור (EnrollStudentAsync ו-GetEnrollmentsAsync)")]
+    [Fact]
     public async Task EnrollStudentAsync_CreatesNewEnrollment()
     {
         var teacher = new Teacher { FullName = "מורה בדיקה", Email = "test@teacher.org", Department = "בדיקות" };
@@ -136,7 +137,7 @@ public class DatabaseServiceTests : IAsyncLifetime
         await _databaseService.SaveStudentAsync(student);
 
         int result = await _databaseService.EnrollStudentAsync(student.Id, course.Id, grade: 99.0);
-        Assert.True(result > 0);
+       Assert.True(result>0);
 
         var enrollments = await _databaseService.GetEnrollmentsAsync();
         Assert.Contains(enrollments, e => e.StudentId == student.Id && e.CourseId == course.Id && e.Grade == 99.0);

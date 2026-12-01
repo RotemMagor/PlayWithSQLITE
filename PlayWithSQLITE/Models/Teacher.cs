@@ -33,6 +33,6 @@ public class Teacher
 
     // 💡 שדה מחושב לתצוגה בלבד (UI):
     // כיצד מורים ל-SQLite להתעלם ממאפיין זה ולא לייצר עבורו עמודה בטבלה?
-    [Ignore]
+    
     public string DisplayInfo => $"{FullName} ({Department})";
 }

@@ -152,7 +152,7 @@ public class DatabaseService : IDatabaseService
         await InitDBAsync();
         return await _database!.Table<Teacher>() .OrderBy(t => t.FullName).ToListAsync();
     }
-
+    
     // Read By Id: מחזירה מורה לפי id מבוקש
     // אם לא קיים מורה, מחזירה null
     // includeCourses בשלב 3 מאפשרת שליפת קורסים (יתממש בהמשך)
@@ -215,7 +215,7 @@ public class DatabaseService : IDatabaseService
     public async Task<List<Student>> GetStudentsAsync(int skip = 0, int take = 20)
     {
         await InitDBAsync();
-        return await _database!.Table<Student>().OrderBy(s => s.FullName).Skip(skip).Take(take).ToListAsync();
+        return await _database!.Table<Student>().OrderBy(s => s.FirstName).Skip(skip).Take(take).ToListAsync();
     }
 
     public async Task<int> GetStudentsCountAsync()
@@ -279,33 +279,75 @@ public class DatabaseService : IDatabaseService
 
     public async Task<List<CourseGradeSummary>> GetCourseGradeSummariesAsync()
     {
+        await InitDBAsync();
 
-        // 💡 פירוק שאילתת דוח קורסים (ראו מדריך 04):
-        // 1. איזה JOIN מבטיח שגם קורס ללא תלמידים יופיע בדוח?
-        // 2. מדוע סופרים COUNT(e.Id) ולא COUNT(*)?
-        // 3. לפי אילו עמודות מקבצים ב-GROUP BY, ואיך ממפים את התוצאה ל-DTO בעזרת QueryAsync?
-        return await Task.FromResult(new List<CourseGradeSummary>());
+        string sql = @"
+    SELECT 
+        c.Id AS CourseId,
+        c.Title AS CourseTitle,
+        IFNULL(t.FullName, 'אין מורה') AS TeacherName,
+        COUNT(e.Id) AS StudentCount,
+        IFNULL(AVG(e.Grade), 0) AS AverageGrade,
+        IFNULL(MAX(e.Grade), 0) AS MaxGrade,
+        IFNULL(MIN(e.Grade), 0) AS MinGrade
+    FROM Courses c
+    LEFT JOIN Teachers t ON c.TeacherId = t.Id
+    LEFT JOIN Enrollments e ON c.Id = e.CourseId
+    GROUP BY c.Id, c.Title, t.FullName
+    ORDER BY c.Title";
+
+        return await _database!.QueryAsync<CourseGradeSummary>(sql);
     }
 
     public async Task<List<StudentTranscriptItem>> GetStudentTranscriptAsync(int studentId)
     {
+        await InitDBAsync();
+        string sql = @"SELECT 
+            e.Id AS EnrollmentId,
+            c.Id AS CourseId,
+            c.Title AS CourseTitle,
+            t.FullName AS TeacherName,
+            e.Grade AS Grade
+        FROM Enrollments e
+        INNER JOIN Courses c ON e.CourseId = c.Id
+        INNER JOIN Students s ON e.StudentId = s.Id
+        LEFT JOIN Teachers t ON TeacherId = t.Id
+        WHERE e.StudentId = ?
+        ORDER BY c.Title";
+
         // 💡 גיליון ציונים אישי (חיבור 4 טבלאות):
         // חברו בין Enrollments, Students, Courses ו-Teachers (שימו לב מתי INNER JOIN ומתי LEFT JOIN),
         // וסננו לפי studentId באמצעות פרמטר בטוח (?) נגד SQL Injection.
-        return await Task.FromResult(new List<StudentTranscriptItem>());
+        return await _database!.QueryAsync<StudentTranscriptItem>(sql, studentId);
     }
 
     public async Task<List<GradeLevelCount>> GetStudentDistributionByGradeLevelAsync()
     {
+        await InitDBAsync();
+        string sql = @"
+            SELECT 
+                GradeLevel,
+                COUNT(*) AS StudentCount
+            FROM Students
+            GROUP BY GradeLevel
+            ORDER BY GradeLevel";
         // 💡 התפלגות שכבות (GROUP BY + COUNT):
         // קבצו את טבלת Students לפי GradeLevel וספרו כמה תלמידים יש בכל שכבה.
-        return await Task.FromResult(new List<GradeLevelCount>());
+        return await _database!.QueryAsync<GradeLevelCount>(sql);
     }
 
     public async Task<int> GetTotalCreditsForStudentAsync(int studentId)
     {
+        await InitDBAsync();
+        string sql = @"
+            SELECT 
+                IFNULL(SUM(c.Credits), 0) AS TotalCredits
+            FROM Enrollments e
+            INNER JOIN Courses c ON e.CourseId = c.Id
+            WHERE e.StudentId = ?
+            GROUP BY e.StudentId";
         // 💡 חישוב סכום סקלרי (INNER JOIN + SUM + ExecuteScalarAsync):
         // חברו בין Enrollments ל-Courses, סננו לפי studentId, וחשבו את סכום ה-Credits (עם IFNULL למקרה של 0 קורסים).
-        return await Task.FromResult(0);
+        return await _database!.ExecuteScalarAsync<int>(sql, studentId);
     }
 }

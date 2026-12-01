@@ -5,6 +5,7 @@ using SQLiteNetExtensions.Attributes;
 // 💡 שלב 1 (ראו מדריך 01 ותרשים ERD):
 // - אילו מרחבי שמות (using directives) יש לייבא לאחר התקנת החבילות?
 // - כיצד ממפים מחלקה זו לטבלה בשם "Students"?
+[Table("students")]
 public class Student
 {
     // 💡 מפתח ראשי ומספור אוטומטי: אילו מאפיינים נדרשים?

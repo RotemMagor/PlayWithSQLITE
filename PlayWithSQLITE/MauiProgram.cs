@@ -26,9 +26,9 @@ namespace PlayWithSQLITE
 			// עלינו לרשום את הממשק IDatabaseService מול המימוש הקונקרטי DatabaseService בתוך builder.Services.
 			// חשבו: איזה מחזור חיים (Lifetime) מתאים לשירות מסד נתונים — AddSingleton או AddTransient? ומדוע?
 			// TODO (Student - שלב 5): הוסיפו כאן את שורת הרישום של IDatabaseService מול DatabaseService.
-
-			// ViewModels (מופע חדש בכל בקשה — Transient)
-			builder.Services.AddTransient<StudentsViewModel>();
+			builder.Services.AddSingleton<IDatabaseService, DatabaseService>();
+            // ViewModels (מופע חדש בכל בקשה — Transient)
+            builder.Services.AddTransient<StudentsViewModel>();
 			builder.Services.AddTransient<CoursesViewModel>();
 			builder.Services.AddTransient<TeachersViewModel>();
 			builder.Services.AddTransient<ReportsViewModel>();

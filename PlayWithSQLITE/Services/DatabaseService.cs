@@ -185,7 +185,7 @@ public class DatabaseService : IDatabaseService
     public async Task<List<Course>> GetCoursesAsync(bool includeRelations = false)
     {
         await InitDBAsync();
-        return await _database!.Table<Course>().OrderBy(c => c.Title).ToListAsync();
+        return await _database!.GetAllWithChildrenAsync<Course>();
     }
 
     public async Task<Course?> GetCourseByIdAsync(int id, bool includeRelations = true)
@@ -250,27 +250,39 @@ public class DatabaseService : IDatabaseService
 
     public async Task<List<Enrollment>> GetEnrollmentsAsync()
     {
-        // 💡 שליפת כל הרישומים כולל ישויות הניווט (Student ו-Course).
-        return await Task.FromResult(new List<Enrollment>());
+        await InitDBAsync();
+        return await _database!.GetAllWithChildrenAsync<Enrollment>();
     }
 
-    public async Task<int> EnrollStudentAsync(int studentId, int courseId, double? grade = null)
+    public async Task<int> EnrollStudentAsync(int studentId, int courseId, double? grade = null, bool isPaid = false)
     {
-        // 💡 רישום תלמיד לקורס (טבלת גישור M:N):
-        // כיצד בודקים קודם אם התלמיד כבר רשום לאותו קורס (כדי לעדכן ציון במקום ליצור כפילות)?
-        return await Task.FromResult(0);
+        await InitDBAsync();
+        var enrollment = new Enrollment
+        {
+            StudentId = studentId,
+            CourseId = courseId,
+            Grade = grade,
+            IsPaid = isPaid
+        };
+        return await _database!.InsertAsync(enrollment);
     }
 
     public async Task<int> UpdateEnrollmentGradeAsync(int enrollmentId, double grade)
     {
-        // 💡 עדכון ציון של רישום קיים לפי enrollmentId.
-        return await Task.FromResult(0);
+        await InitDBAsync();
+        var enrollment = await _database!.FindAsync<Enrollment>(enrollmentId);
+        if (enrollment == null) return 0;
+
+        enrollment.Grade = grade;
+        return await _database!.UpdateAsync(enrollment);
     }
 
     public async Task<int> RemoveEnrollmentAsync(int studentId, int courseId)
     {
-        // 💡 הסרת רישום של תלמיד מקורס מסוים.
-        return await Task.FromResult(0);
+        await InitDBAsync();
+        return await _database!.Table<Enrollment>()
+            .Where(e => e.StudentId == studentId && e.CourseId == courseId)
+            .DeleteAsync();
     }
 
     // ==========================================
@@ -303,17 +315,20 @@ public class DatabaseService : IDatabaseService
     {
         await InitDBAsync();
         string sql = @"SELECT 
-            e.Id AS EnrollmentId,
-            c.Id AS CourseId,
-            c.Title AS CourseTitle,
-            t.FullName AS TeacherName,
-            e.Grade AS Grade
-        FROM Enrollments e
-        INNER JOIN Courses c ON e.CourseId = c.Id
-        INNER JOIN Students s ON e.StudentId = s.Id
-        LEFT JOIN Teachers t ON TeacherId = t.Id
-        WHERE e.StudentId = ?
-        ORDER BY c.Title";
+        e.Id AS EnrollmentId,
+e.StudentId AS StudentId,
+        c.Id AS CourseId,
+        c.Title AS CourseTitle,
+        c.Credits AS Credits,
+        t.FullName AS TeacherName,
+        e.Grade AS Grade,
+        e.IsPaid AS IsPaid
+    FROM Enrollments e
+    INNER JOIN Courses c ON e.CourseId = c.Id
+    INNER JOIN Students s ON e.StudentId = s.Id
+    LEFT JOIN Teachers t ON c.TeacherId = t.Id
+    WHERE e.StudentId = ?
+    ORDER BY c.Title";
 
         // 💡 גיליון ציונים אישי (חיבור 4 טבלאות):
         // חברו בין Enrollments, Students, Courses ו-Teachers (שימו לב מתי INNER JOIN ומתי LEFT JOIN),
@@ -350,4 +365,6 @@ public class DatabaseService : IDatabaseService
         // חברו בין Enrollments ל-Courses, סננו לפי studentId, וחשבו את סכום ה-Credits (עם IFNULL למקרה של 0 קורסים).
         return await _database!.ExecuteScalarAsync<int>(sql, studentId);
     }
+
+   
 }

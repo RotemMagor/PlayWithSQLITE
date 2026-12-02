@@ -82,7 +82,7 @@ public interface IDatabaseService
     Task<List<Enrollment>> GetEnrollmentsAsync();
 
     /// <summary>Create / Update (M:N): רושם תלמיד לקורס (או מעדכן ציון אם כבר רשום).</summary>
-    Task<int> EnrollStudentAsync(int studentId, int courseId, double? grade = null);
+    Task<int> EnrollStudentAsync(int studentId, int courseId, double? grade = null, bool isPaid = false);
 
     /// <summary>Update (M:N): מעדכן ציון של רישום קיים לפי מזהה הרישום.</summary>
     Task<int> UpdateEnrollmentGradeAsync(int enrollmentId, double grade);

@@ -38,7 +38,9 @@ public class ReportsViewModel : BaseViewModel
     {
         _databaseService = databaseService;
         Title = "דוחות ושאילתות מתקדמות (JOIN & GROUP BY)";
-
+        LoadReportsCommand = new Command(async () => await LoadReportsAsync());
+        SeedDataCommand = new Command(async () => await SeedDataAsync());
+        ClearDataCommand = new Command(async () => await ClearDataAsync());
         // 💡 TODO (Student - שלב 5, ראו מדריך 05):
         // אתחלו כאן את שלוש הפקודות:
         // 1. LoadReportsCommand — טוענת את דוחות ה-JOIN וה-GROUP BY (LoadReportsAsync).
@@ -48,25 +50,79 @@ public class ReportsViewModel : BaseViewModel
 
     public async Task LoadReportsAsync()
     {
-        // 💡 TODO (Student - שלב 5):
-        // 1. מנעו ריצה כפולה בעזרת IsLoading בתוך try / catch / finally ועדכנו את StatusMessage.
-        // 2. שלפו את סיכומי הקורסים (GetCourseGradeSummariesAsync) לתוך CourseSummaries (אתחול המסד מתבצע אוטומטית בשירות!).
-        // 3. שלפו את התפלגות השכבות (GetStudentDistributionByGradeLevelAsync) לתוך GradeDistributions.
-        // 4. הציגו ב-StatusMessage כמה דוחות ושכבות נטענו.
-        await Task.CompletedTask;
+        if (IsLoading) return;
+        try
+        {
+            IsLoading = true;
+            StatusMessage = "טוען דוחות...";
+
+            var summaries = await _databaseService.GetCourseGradeSummariesAsync();
+            CourseSummaries.Clear();
+            foreach (var summary in summaries)
+            {
+                CourseSummaries.Add(summary);
+            }
+
+            var distributions = await _databaseService.GetStudentDistributionByGradeLevelAsync();
+            GradeDistributions.Clear();
+            foreach (var dist in distributions)
+            {
+                GradeDistributions.Add(dist);
+            }
+
+            StatusMessage = $"נטענו {CourseSummaries.Count} דוחות קורסים ו-{GradeDistributions.Count} שכבות גיל.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"שגיאה בטעינת דוחות: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
     }
 
     private async Task SeedDataAsync()
     {
-        // 💡 TODO (Student - שלב 5):
-        // הפעילו את SeedSampleDataAsync() ב-_databaseService ולאחר מכן טענו מחדש את הדוחות (LoadReportsAsync).
-        await Task.CompletedTask;
+        if (IsLoading) return;
+        try
+        {
+            IsLoading = true;
+            StatusMessage = "יוצר נתוני הדגמה...";
+            await _databaseService.SeedSampleDataAsync();
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"שגיאה ביצירת נתונים: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+
+        await LoadReportsAsync();
     }
 
     private async Task ClearDataAsync()
     {
-        // 💡 TODO (Student - שלב 5):
-        // הפעילו את ClearAllDataAsync() ב-_databaseService, נקו את האוספים ועדכנו את StatusMessage.
-        await Task.CompletedTask;
+        if (IsLoading) return;
+        try
+        {
+            IsLoading = true;
+            StatusMessage = "מרוקן מסד נתונים...";
+            await _databaseService.ClearAllDataAsync();
+
+            CourseSummaries.Clear();
+            GradeDistributions.Clear();
+            StatusMessage = "מסד הנתונים רוקן בהצלחה.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"שגיאה בריקון המסד: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
     }
 }

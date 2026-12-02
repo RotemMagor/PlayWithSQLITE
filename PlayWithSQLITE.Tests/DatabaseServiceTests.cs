@@ -114,7 +114,7 @@ public class DatabaseServiceTests : IAsyncLifetime
         Assert.True(totalCredits > 0);
     }
 
-    [Fact(Skip = "שלב 4: יופעל לאחר מימוש שאילתת קיבוץ וספירה של תלמידים לפי שכבה")]
+    [Fact]
     public async Task GetStudentDistributionByGradeLevelAsync_GroupsAndCountsStudents()
     {
         var distribution = await _databaseService.GetStudentDistributionByGradeLevelAsync();
@@ -137,7 +137,7 @@ public class DatabaseServiceTests : IAsyncLifetime
         await _databaseService.SaveStudentAsync(student);
 
         int result = await _databaseService.EnrollStudentAsync(student.Id, course.Id, grade: 99.0);
-       Assert.True(result>0);
+        Assert.True(result > 0);
 
         var enrollments = await _databaseService.GetEnrollmentsAsync();
         Assert.Contains(enrollments, e => e.StudentId == student.Id && e.CourseId == course.Id && e.Grade == 99.0);
